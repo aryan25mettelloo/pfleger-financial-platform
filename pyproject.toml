@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pfleger-financial-platform"
+version = "0.1.0"
+description = "Private financial management platform for verified company data"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115,<1",
+  "uvicorn[standard]>=0.30,<1",
+  "sqlalchemy>=2.0,<3",
+  "pydantic-settings>=2.5,<3",
+  "python-multipart>=0.0.9",
+  "PyJWT[crypto]>=2.9,<3",
+  "pwdlib[argon2]>=0.2,<1",
+  "pandas>=2.2,<3",
+  "openpyxl>=3.1,<4",
+  "psycopg[binary]>=3.2,<4",
+]
+
+[tool.setuptools.packages.find]
+where = ["backend"]
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+pythonpath = ["backend"]
