@@ -145,6 +145,35 @@ returns. Wastage and unknown types are not counted as net sales. The M script
 contains no workbook transaction rows; do not commit the workbook itself to a
 public repository.
 
+## Optional Streamlit demo (synthetic data only)
+
+This is a separate, read-only demo dashboard. It reads only
+`samples/marg_sales_synthetic.csv`; it has no upload control, login system, or
+connection to the React/FastAPI application. Do not add real company data to
+this demo or deploy it publicly.
+
+Run locally on Windows from the repository root:
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r streamlit_demo\requirements.txt
+.\.venv\Scripts\python.exe -m streamlit run streamlit_demo\streamlit_app.py
+```
+
+Open `http://localhost:8501`. Run its focused tests with:
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s streamlit_demo -p "test_*.py" -v
+```
+
+To host this demo on Streamlit Community Cloud, connect the private GitHub
+repository, choose branch `main` and app file
+`streamlit_demo/streamlit_app.py`, then ensure the app is set to **Private** and
+invite only the intended viewers. The demo has no secrets to configure. Private
+hosting still means code and synthetic data are processed by a third-party host;
+review its current access and free-tier limits before proceeding. Never grant
+the app access to real workbooks or credentials.
+
 ## Security and operations notes
 
 - Never put bank/ERP passwords or secrets in frontend code or uploaded files.
