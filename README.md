@@ -120,6 +120,8 @@ Backups, restore drills, monitoring, and production hardening are still required
 4. An administrator reviews and approves the batch before it affects dashboard
    totals. Rejected/invalid imports do not partially write transactions.
 5. Re-imports are deduplicated against previously accepted source rows.
+   Identical rows within a single source file are retained as separate records;
+   repeating that same file does not create another copy.
 
 Required source data: a transaction date and an amount column. The supported
 fixed-width Marg partywise sales report includes its two-line header and maps

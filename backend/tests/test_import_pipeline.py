@@ -114,6 +114,41 @@ def test_import_deduplicates_and_requires_admin_approval(client):
     assert Decimal(summary.json()["net_sales"]) == Decimal("450")
 
 
+def test_identical_rows_in_one_file_are_preserved_but_reimport_is_deduplicated(client):
+    token = admin_token(client)
+    headers = {"Authorization": f"Bearer {token}"}
+    content = (
+        b"Date,Invoice No,Customer,Amount\n"
+        b"2026-01-05,INV-1,Synthetic customer,500.00\n"
+        b"2026-01-05,INV-1,Synthetic customer,500.00\n"
+    )
+
+    first = client.post(
+        "/api/imports?dataset_type=sales",
+        headers=headers,
+        files={"file": ("sample.csv", BytesIO(content), "text/csv")},
+    )
+    assert first.status_code == 201
+    assert first.json()["inserted_count"] == 2
+    assert first.json()["duplicate_count"] == 0
+
+    assert client.post(f"/api/imports/{first.json()['id']}/approve", headers=headers).status_code == 200
+    summary = client.get(
+        "/api/dashboard/summary?start_date=2026-01-01&end_date=2026-12-31",
+        headers=headers,
+    )
+    assert Decimal(summary.json()["sales_total"]) == Decimal("1000")
+
+    repeated = client.post(
+        "/api/imports?dataset_type=sales",
+        headers=headers,
+        files={"file": ("sample.csv", BytesIO(content), "text/csv")},
+    )
+    assert repeated.status_code == 201
+    assert repeated.json()["inserted_count"] == 0
+    assert repeated.json()["duplicate_count"] == 2
+
+
 def test_xlsx_import_is_processed_and_mapping_is_returned(client):
     token = admin_token(client)
     headers = {"Authorization": f"Bearer {token}"}

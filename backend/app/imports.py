@@ -278,7 +278,10 @@ def normalized_rows(
     return valid_rows, warnings
 
 
-def row_fingerprint(row: dict[str, Any]) -> str:
+def row_fingerprint(row: dict[str, Any], occurrence: int = 1) -> str:
+    if occurrence < 1:
+        raise ValueError("occurrence must be a positive integer")
+
     def canonical(value: Any) -> str:
         if value is None:
             return ""
@@ -300,4 +303,6 @@ def row_fingerprint(row: dict[str, Any]) -> str:
             canonical(row.get("source_amount")),
         ]
     ).casefold()
+    if occurrence > 1:
+        stable = f"{stable}|occurrence:{occurrence}"
     return hashlib.sha256(stable.encode("utf-8")).hexdigest()

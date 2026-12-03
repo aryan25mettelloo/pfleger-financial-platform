@@ -1,3 +1,4 @@
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Annotated
@@ -102,7 +103,12 @@ async def upload_import(
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
-    fingerprints = [row_fingerprint(row) for row in rows]
+    occurrences: Counter[str] = Counter()
+    fingerprints: list[str] = []
+    for row in rows:
+        base_fingerprint = row_fingerprint(row)
+        occurrences[base_fingerprint] += 1
+        fingerprints.append(row_fingerprint(row, occurrences[base_fingerprint]))
     existing: set[str] = set()
     for offset in range(0, len(fingerprints), 1000):
         existing.update(
